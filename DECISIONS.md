@@ -110,6 +110,18 @@ matcher treat a variant `part` as an edition qualifier to be stripped.
 
 ---
 
+## D16 — Attempts and charges are rows; a refund is a timestamp, and an unidentifiable window blocks
+**Status:** accepted · **2 Dec 2026**
+`rescue_attempt` records every provider call as `in_flight` before the call and `confirmed`/`failed`
+after it; `quota_ledger` charges a confirmed attempt once, keyed by `attempt_id`, holds at most one
+live charge per rescue, and refunds by setting `refunded_at` rather than deleting the row. A crash
+window with neither a provider id nor an ISRC is `blocked` with a reason, because it cannot be proved
+present and the retry could be a duplicate.
+**Forbids:** deleting a charge to refund it, charging on anything but a confirmed write, adding a
+sixth error kind for "unknown", or auto-retrying an attempt the app cannot identify.
+
+---
+
 ## Spike results
 
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback

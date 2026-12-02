@@ -7,3 +7,6 @@ export * from "./ledger.ts";
 export * from "./reconcile.ts";
 export * from "./matcher.ts";
 export * from "./query.ts";
+export * from "./match-evidence.ts";
+export * from "./quota.ts";
+export * from "./queue.ts";

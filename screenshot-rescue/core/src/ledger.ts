@@ -49,6 +49,8 @@ export interface RescueRow {
   readonly state: RescueState;
   /** null = the write is a claim; a timestamp = the provider confirmed it (R3). */
   readonly verifiedAt: number | null;
+  /** When the current write was enqueued; null until an attempt begins (SR-05). */
+  readonly writtenAt: number | null;
   readonly attempts: number;
   readonly lastError: string | null;
   readonly errorKind: LedgerErrorKind | null;
@@ -70,6 +72,7 @@ export interface NewRescue {
   readonly lastSeenAt?: number;
   readonly timesSeen?: number;
   readonly verifiedAt?: number | null;
+  readonly writtenAt?: number | null;
   readonly attempts?: number;
   readonly lastError?: string | null;
   readonly errorKind?: LedgerErrorKind | null;
@@ -101,7 +104,7 @@ const RESCUE_COLUMNS = `
   id, content_key, isrc, artist, title, album, duration_ms,
   first_seen_at, last_seen_at, times_seen,
   provider, provider_track_id, playlist_ref,
-  state, verified_at, attempts, last_error, error_kind, quota_charged
+  state, verified_at, written_at, attempts, last_error, error_kind, quota_charged
 `;
 
 /**
@@ -143,6 +146,7 @@ function toRescueRow(raw: unknown): RescueRow {
     playlistRef: nullableString(row.playlist_ref),
     state: String(row.state) as RescueState,
     verifiedAt: nullableNumber(row.verified_at),
+    writtenAt: nullableNumber(row.written_at),
     attempts: Number(row.attempts),
     lastError: nullableString(row.last_error),
     errorKind: nullableString(row.error_kind) as LedgerErrorKind | null,
@@ -155,8 +159,8 @@ const INSERT_RESCUE = `
     content_key, isrc, artist, title, album, duration_ms,
     first_seen_at, last_seen_at, times_seen,
     provider, provider_track_id, playlist_ref,
-    state, verified_at, attempts, last_error, error_kind, quota_charged
-  ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    state, verified_at, written_at, attempts, last_error, error_kind, quota_charged
+  ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 /**
@@ -188,6 +192,7 @@ export function insertRescue(db: LedgerDatabase, input: NewRescue): RescueRow {
       input.playlistRef ?? null,
       input.state ?? "proposed",
       input.verifiedAt ?? null,
+      input.writtenAt ?? null,
       input.attempts ?? 0,
       input.lastError ?? null,
       input.errorKind ?? null,

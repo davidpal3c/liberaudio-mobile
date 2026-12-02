@@ -47,6 +47,7 @@ test("a row round-trips every state field", () => {
     playlistRef: "pl.rescue",
     state: "written",
     verifiedAt: null,
+    writtenAt: null,
     attempts: 2,
     lastError: "509 bandwidth",
     errorKind: "rate_limited",

@@ -112,7 +112,51 @@ create table tombstone (
 `;
 
 /** Append a new entry; never edit one that has shipped. */
-export const LEDGER_MIGRATIONS: readonly LedgerMigration[] = [{ version: 1, sql: MIGRATION_1 }];
+const MIGRATION_2 = `
+-- The write path (SR-05, R8/R10). Migration 1 is never edited: a shipped
+-- statement is history, and a ledger that rewrites history is not a ledger.
+
+-- When the write was enqueued, so reconcile has a clock it does not have to be
+-- handed by a caller who may have forgotten. Re-stamped on every new attempt
+-- (the latest write is the one still propagating); a confirm never moves it.
+alter table rescue add column written_at integer;
+
+-- SR-04's ladder evidence, as JSON text. Kept on the row because it is only
+-- ever read with the row (the recap renders it), never queried across rows.
+alter table rescue add column match_attempts text;
+alter table rescue add column match_eliminated text;
+
+-- One row per provider call, written before the call (R8). An in_flight row at
+-- launch is the crash window, and recoverInFlight resolves it from membership.
+create table rescue_attempt (
+  attempt_id  text primary key,           -- caller-supplied UUID; core has no crypto
+  rescue_id   integer not null references rescue(id),
+  status      text not null,              -- in_flight | confirmed | failed
+  started_at  integer not null,
+  finished_at integer,
+  error       text,
+  error_kind  text
+);
+create index rescue_attempt_open on rescue_attempt (rescue_id, started_at);
+
+-- Quota charges keyed by attempt id (R10). A charge is a row, and a refund sets
+-- a timestamp: nothing is deleted, so "was I charged twice?" stays answerable.
+create table quota_ledger (
+  attempt_id    text primary key,
+  rescue_id     integer not null references rescue(id),
+  charged_at    integer not null,
+  refunded_at   integer,
+  refund_reason text
+);
+-- At most one live charge per rescue; a refunded row no longer occupies it.
+create unique index quota_live on quota_ledger (rescue_id) where refunded_at is null;
+`;
+
+/** Append a new entry; never edit one that has shipped. */
+export const LEDGER_MIGRATIONS: readonly LedgerMigration[] = [
+  { version: 1, sql: MIGRATION_1 },
+  { version: 2, sql: MIGRATION_2 },
+];
 
 export const LEDGER_SCHEMA_VERSION = LEDGER_MIGRATIONS.reduce(
   (highest, migration) => Math.max(highest, migration.version),
