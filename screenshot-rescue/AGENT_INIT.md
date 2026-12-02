@@ -10,6 +10,7 @@ here is optional; §4 is the contract and §7 is why a session gets stopped.
 - You work **only** inside `screenshot-rescue/`.
 - You do not edit `../ROADMAP.md`, `../DECISIONS.md`, `../STATE.md` (except your own progress line),
   `../README.md`, `../AGENTS.md`, or anything in `../liber-lib/`.
+- You do not commit, stage or push. You report; the orchestrator reviews the change and commits it.
 - If the item is blocked, wrong, or turns out to be two items: stop and report. Do not substitute a
   different item and do not invent scope to fill the session.
 
