@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { recordingKey } from "../src/identity.ts";
-import { contentKey } from "../src/normalise.ts";
+import { InvalidIdentityInputError, contentKey } from "../src/normalise.ts";
 
 test("a valid ISRC is the identity", () => {
   assert.equal(
@@ -38,5 +38,16 @@ test("identity is stable across calls and input noise", () => {
   assert.equal(
     recordingKey({ title: " Get Lucky ", artist: "daft punk" }),
     recordingKey({ title: "Get Lucky (feat. Pharrell)", artist: "Daft Punk" }),
+  );
+});
+
+test("a valid ISRC still needs a usable text key, because the ledger stores content_key", () => {
+  // Deliberate, not incidental: `rescue.content_key` is `not null` and the recap
+  // must show a readable row, so blank text is refused rather than given an
+  // identity the database cannot hold.
+  assert.throws(
+    () => recordingKey({ title: "  ", artist: "", isrc: "USUM71300001" }),
+    (error: unknown) =>
+      error instanceof InvalidIdentityInputError && /artist is empty/.test(error.message),
   );
 });
