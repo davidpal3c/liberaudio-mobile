@@ -1,0 +1,21 @@
+# Ignore rules for the workspace root (git init at this level).
+# Project-specific rules stay in the project's own .gitignore.
+
+.DS_Store
+node_modules/
+*.log
+
+# Secrets and local state: never committed, never echoed.
+.env
+.env.*
+!.env.example
+**/.auth/
+**/data/
+**/exports/
+
+# Build output.
+dist/
+build/
+.expo/
+*.tsbuildinfo
+liber-lib/
