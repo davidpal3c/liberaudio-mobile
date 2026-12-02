@@ -17,7 +17,7 @@ invalidate the plan, so it must fail early rather than late.
 | ID | Item | Source | Done when | Status |
 |---|---|---|---|---|
 | SR-00 | Workspace and contracts settled | review §8, `AGENTS.md` | workflow files exist, spec carries the corrections banner, no code is claimed that does not exist | done |
-| SR-01 | Core skeleton: normalisation and identity (`contentKey`, ISRC, alias resolution) | review §2 R1/R4, §4 | `node --test` in the core package is green; a test asserts no `react-native` import is reachable from core | todo |
+| SR-01 | Core skeleton: normalisation and identity (`contentKey`, ISRC, alias resolution) | review §2 R1/R4, §4 | `node --test` in the core package is green; a test asserts no `react-native` import is reachable from core | done |
 | SR-02 | Ledger schema and migrations: `rescue`, `rescue_alias`, `scan_asset`, `tombstone` | review §4 | fresh DB migrates from empty; a row round-trips all state fields; an unknown `schemaVersion` is refused with a readable message | todo |
 | SR-03 | Reconcile engine and drift classification (`verified_at`, `removed_by_user`) | review §2 R3 | tests: present → confirmed, absent-after-confirm → user removed, absent-never-verified → retry; a user-removed track is never re-added silently | todo |
 | SR-04 | Matcher: margin, disqualifier vetoes, four-shape query ladder | review §2 R5/R6, §5 (tests 5–8) | karaoke trap, four-title variant and ladder fixtures pass; ambiguous pairs route to review, never auto-write | todo |

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    // Core sources import each other with explicit .ts extensions so that
+    // Node's type stripping can run them without a build step.
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  // Tests run through Node's type stripping (see package.json). They are not
+  // included on purpose: typechecking them would require @types/node, and this
+  // package deliberately has no dependency beyond the TypeScript compiler.
+  "include": ["src/**/*.ts"]
+}
