@@ -17,7 +17,14 @@
  * nothing here writes: an `accept` is still only a proposal (SR-05 writes).
  */
 
-import type { Candidate, MatchDecision, MatchOptions, OcrRecording, ScoredCandidate } from "./matcher.ts";
+import type {
+  Candidate,
+  MatchDecision,
+  MatchOptions,
+  OcrRecording,
+  ScoredCandidate,
+  VetoedCandidate,
+} from "./matcher.ts";
 import { decide, MARGIN, TITLE_ONLY_ARTIST_FLOOR } from "./matcher.ts";
 import { normaliseTitle, primaryArtist } from "./normalise.ts";
 
@@ -112,6 +119,8 @@ export async function resolve(
   options: MatchOptions = {},
 ): Promise<LadderResult> {
   const attempts: LadderAttempt[] = [];
+  /** Every candidate a veto removed, across shapes: a skip must stay inspectable. */
+  const eliminated: VetoedCandidate[] = [];
   let bestReview: ScoredCandidate | null = null;
   let reviewDecision: Extract<MatchDecision, { kind: "review" }> | null = null;
   let bestScored: ScoredCandidate | null = null;
@@ -120,6 +129,7 @@ export async function resolve(
   for (const query of queryLadder(ocr)) {
     const candidates = await search(query);
     const decision = decide(ocr, candidates, options);
+    eliminated.push(...decision.eliminated);
 
     if (decision.kind === "accept") {
       const artistTooWeak =
@@ -183,5 +193,5 @@ export async function resolve(
       ? "below_floor"
       : "no_candidates";
 
-  return { decision: { kind: "unresolved", reason, best: bestScored, eliminated: [] }, attempts };
+  return { decision: { kind: "unresolved", reason, best: bestScored, eliminated }, attempts };
 }

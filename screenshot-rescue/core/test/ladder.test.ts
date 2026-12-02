@@ -119,6 +119,11 @@ test("everything vetoed is unresolved, never accepted, and the veto survives the
   if (result.decision.kind !== "unresolved") return;
   assert.equal(result.decision.reason, "all_vetoed");
   assert.ok(result.attempts.every((attempt) => attempt.outcome === "all_vetoed" || attempt.outcome === "no_candidates"));
+  assert.deepEqual(
+    result.decision.eliminated.map((entry) => [entry.candidate.id, entry.veto]),
+    [["karaoke", "karaoke"]],
+    "a vetoed skip stays inspectable, not just counted",
+  );
 });
 
 test("resolving twice yields the same decision — no clock, no randomness, no writes", async () => {

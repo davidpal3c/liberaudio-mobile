@@ -23,7 +23,7 @@ _none_ — SR-04 closed 2 Dec 2026: reviewed, green, committed.
 
 ## Verified
 
-- `core`: `npm --prefix core test` → **70/70**; `typecheck` → **0**, both 2 Dec 2026.
+- `core`: `npm --prefix core test` → **70/70**; `typecheck` → **0**; root `npm test` → **0**, all 2 Dec 2026.
 - File ledger probed 2 Dec 2026: WAL, reopen keeps row+alias, unknown `user_version` refused, failed
   migration leaves 0.
 - `liber-lib`: **55/55**, 1 Dec 2026 (unchanged).
@@ -34,7 +34,7 @@ _none_ — SR-04 closed 2 Dec 2026: reviewed, green, committed.
   driver-agnostic, tests use built-in `node:sqlite` (no flag, no dependency), app passes expo-sqlite's
   sync handle. `core/src/sqlite.ts` sits outside the barrel.
 - SR-03 — drift sets `state` (D14). Reconcile's write clock is caller-supplied (`writeTimes`,
-  `lastWriteAt`) because no write path exists: **SR-05 must persist a write timestamp and pass it**.
-- SR-04 — `decide` returns accept/review/unresolved, vetoes always on (D11). A review is sticky
-  through the ladder unless a later shape is better by the full margin. `resolve` returns every
-  attempt: **SR-05 persists them on an unresolved row; SR-09 shows them.**
+  `lastWriteAt`): **SR-05 must persist a write timestamp and pass it**.
+- SR-04 — vetoes always on (D11); a review is sticky through the ladder unless a later shape wins by
+  the full margin. `resolve` returns every attempt and every vetoed candidate: **SR-05 persists
+  attempts, SR-09 renders them.** Edges: `Pt` folds globally (D15); scoring is hand-rolled.
