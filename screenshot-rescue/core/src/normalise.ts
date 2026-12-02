@@ -16,6 +16,8 @@
  *      punctuation as a token boundary; collapse whitespace.
  *   6. Strip one leading `the` from **artist** keys only. Titles keep theirs:
  *      "The End" and "End" are different songs.
+ *   7. Fold a title's `Pt.` to `part`, so "Song, Pt. 2" and "Song (Part 2)"
+ *      are one recording rather than two rows in the ledger.
  *
  * A qualifier is only stripped when it is a bracketed group or a trailing
  * ` - group`, so "Live and Let Die" and "Song (Part 1)" survive intact.
@@ -104,6 +106,8 @@ function finalise(text: string): string {
     .trim();
 }
 
+const PART_ABBREVIATION = /\bpt\b/g;
+
 export function normaliseTitle(raw: string): string {
   let text = dropFeaturing(foldText(raw));
   for (let pass = 0; pass < 4; pass += 1) {
@@ -111,7 +115,7 @@ export function normaliseTitle(raw: string): string {
     text = text.replace(BRACKET_QUALIFIER, " ").replace(SUFFIX_QUALIFIER, " ");
     if (text === before) break;
   }
-  return finalise(text);
+  return finalise(text).replace(PART_ABBREVIATION, "part");
 }
 
 const LEADING_ARTICLE = /^the\s+/;
@@ -125,6 +129,21 @@ export function normaliseArtist(raw: string): string {
   const text = finalise(dropFeaturing(foldText(raw)));
   const withoutArticle = text.replace(LEADING_ARTICLE, "");
   return withoutArticle === "" ? text : withoutArticle;
+}
+
+/**
+ * The first credit of a comma-separated artist string, normalised: OCR reads
+ * "Daft Punk, Pharrell Williams" where the catalogue credits "Daft Punk".
+ *
+ * Deliberately not part of `normaliseArtist` or `contentKey`: the ledger's key
+ * keeps the full credit, so two genuinely different collaborations do not
+ * collapse into one row. The ladder (shape 2) uses this to widen the search,
+ * which is where a narrower artist string belongs.
+ */
+export function primaryArtist(raw: string): string {
+  const first = raw.split(",")[0] ?? raw;
+  const primary = normaliseArtist(first);
+  return primary === "" ? normaliseArtist(raw) : primary;
 }
 
 /**

@@ -6,6 +6,7 @@ import {
   InvalidIdentityInputError,
   normaliseArtist,
   normaliseTitle,
+  primaryArtist,
 } from "../src/normalise.ts";
 
 test("review §5.1 — four spellings of Get Lucky share one content key", () => {
@@ -100,4 +101,22 @@ test("one leading article is stripped from artists, never from titles", () => {
   assert.equal(normaliseArtist("The"), "the");
   assert.equal(normaliseArtist("The The"), "the");
   assert.notEqual(normaliseTitle("The End"), normaliseTitle("End"));
+});
+
+test("SR-04 — a comma credit has a primary artist, while the content key keeps the full credit", () => {
+  assert.equal(primaryArtist("Daft Punk, Pharrell Williams"), "daft punk");
+  assert.equal(primaryArtist("Daft Punk feat. Pharrell"), "daft punk");
+  assert.equal(primaryArtist("The Beatles"), "beatles");
+  // The narrower artist belongs to the query ladder, not to identity: two
+  // different collaborations must not collapse into one ledger row.
+  assert.notEqual(
+    contentKey("Get Lucky", "Daft Punk, Pharrell Williams"),
+    contentKey("Get Lucky", "Daft Punk"),
+  );
+});
+
+test("SR-04 — 'Pt.' and 'Part' are one title", () => {
+  assert.equal(normaliseTitle("Song, Pt. 2"), "song part 2");
+  assert.equal(normaliseTitle("Song (Part 2)"), "song part 2");
+  assert.equal(contentKey("Song, Pt. 2", "A"), contentKey("Song (Part 2)", "A"));
 });

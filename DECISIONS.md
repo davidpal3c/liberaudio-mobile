@@ -101,6 +101,15 @@ Drift must be terminal without a new row or column, so reconcile writes the exis
 
 ---
 
+## D15 — A title's `Pt` folds to `part`; a comma credit keeps its full artist
+**Status:** accepted · **2 Dec 2026**
+`normaliseTitle` folds `Pt`/`Pt.` to `part`, so "Song, Pt. 2" and "Song (Part 2)" are one row;
+`primaryArtist` offers only the first credit, and only to the search ladder.
+**Forbids:** narrowing the artist inside `contentKey` (two collaborations stay two rows); letting the
+matcher treat a variant `part` as an edition qualifier to be stripped.
+
+---
+
 ## Spike results
 
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback
