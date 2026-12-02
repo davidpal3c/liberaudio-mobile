@@ -1,0 +1,100 @@
+# Decisions
+
+Append-only. An `accepted` entry is immutable: to change course, add a new entry with
+`supersedes: Dn` — never edit the old one. A `proposed` entry is in force as its stated default, so
+work never waits for ratification.
+
+Workflow rules are **not** decisions; they live in `AGENTS.md`.
+
+Each entry: what was decided, why in one line, and what it forbids. Six lines maximum.
+
+---
+
+## D1 — Deezer is not a v1 auto-add target
+**Status:** accepted · **1 Dec 2026** · **supersedes:** the spec's §1.2/§5.2 claim that Deezer is
+open and self-serve.
+New app registration is closed and API access is selective. Build Apple Music first, keep any Deezer
+adapter behind credentials, and submit an access request when it is worth an hour.
+**Forbids:** promising "Apple Music and Deezer" in copy, store listings or onboarding; scheduling
+Deezer on the critical path.
+
+## D2 — One accumulating playlist per provider
+**Status:** accepted · **1 Dec 2026**
+"LiberAudio" per provider, not one per scan. Simplest ledger, strongest idempotency, and it makes
+"1 playlist per provider" mean something.
+**Forbids:** per-scan playlists in v1 (they are a v1.1 option, not a default).
+
+## D3 — Quota is counted per rescued track
+**Status:** accepted · **1 Dec 2026**
+One song written to two providers is one add, matching the user's mental model and the "12 more
+ready" copy.
+**Forbids:** per-write metering.
+
+## D4 — Launch price is time-boxed, not user-capped
+**Status:** accepted · **1 Dec 2026**
+$39.99 for the first 60 days, then $59.99. Enforcing "first 500 users" needs state the backend
+deliberately does not have.
+**Forbids:** any user-counter copy without a KV-backed counter.
+
+## D5 — Storage is `expo-sqlite` plus `expo-secure-store`
+**Status:** accepted · **1 Dec 2026**
+Reconcile and dedupe are joins. MMKV is a KV store and would force a hand-rolled index.
+**Forbids:** MMKV for the ledger; tokens anywhere but Keychain/Keystore.
+
+## D6 — Analytics is Sentry plus RevenueCat only, in v1
+**Status:** accepted · **1 Dec 2026**
+Crash visibility and the purchase funnel; nothing else has a question attached yet.
+**Forbids:** shipping a product-analytics SDK "just in case", or keeping §12 of the spec as a
+requirement nobody owns.
+
+## D7 — The review screen auto-skips only when nothing is ambiguous
+**Status:** accepted · **1 Dec 2026**
+Every match ≥ 0.85 **and** no unresolved item → one-tap write. Otherwise the screen is shown.
+**Forbids:** silently writing anything below the confidence floor.
+
+## D8 — Ship 15 free adds, test 25 in beta
+**Status:** proposed · **1 Dec 2026**
+15 converts a real backlog straight into a wall; 25–30 lets one backlog clear, which is what produces
+word of mouth. Ship 15, instrument, decide from data.
+**Forbids:** changing the number without the beta numbers in hand.
+
+## D9 — The `liber-lib` import ships in v1, behind Settings
+**Status:** proposed · **1 Dec 2026**
+It is the only duplicate-prevention that survives a reinstall, and it needs no backend, no new
+dependency and no change to `liber-lib`.
+**Forbids:** making it required for the matcher; reading a snapshot from a shared location; writing
+back to it.
+
+## D10 — iOS-first Apple Music is an acceptable outcome
+**Status:** proposed · **1 Dec 2026** · **revisit:** SR-07 result
+If Android MusicKit is a multi-week bridge, ship iOS Apple Music, give Android the manual path, and
+revisit when the bridge is proven.
+**Forbids:** letting a blocked bridge block the ledger or the release.
+
+## D11 — Karaoke/cover/live vetoes are always on
+**Status:** proposed · **1 Dec 2026**
+Silently adding a cover instead of the real recording is the most damaging single mistake the app can
+make.
+**Forbids:** auto-adding a candidate whose title/album carries a disqualifying marker absent from the
+OCR; the review screen may still offer it with "show anyway".
+
+## D12 — The second project is named `liber-lib`
+**Status:** accepted · **1 Dec 2026**
+Folder, package name and docs use `liber-lib`. Environment variables keep the `LIBERATOR_` prefix so
+existing `.env` files and scripts keep working.
+**Forbids:** renaming the folder or the env prefix without a superseding entry.
+
+## D13 — Spotify stays manual inside screenshot-rescue
+**Status:** accepted · **1 Dec 2026**
+Development Mode is 5 users and Extended Quota is organisations-only. The app never authenticates
+against Spotify.
+**Forbids:** building a Spotify OAuth flow, or designing UI that assumes one exists.
+
+---
+
+## Spike results
+
+Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback
+D10 selects.
+
+_(empty)_

@@ -1,0 +1,111 @@
+# screenshot-rescue — builder handoff
+
+You build **one roadmap item** inside this folder. Read this file, then the item, then start. Nothing
+here is optional; §4 is the contract and §7 is why a session gets stopped.
+
+## 1. Your scope
+
+- You own one row in `../ROADMAP.md` — the one named in `../STATE.md` § Goal. Not the project, not
+  the architecture, not the roadmap.
+- You work **only** inside `screenshot-rescue/`.
+- You do not edit `../ROADMAP.md`, `../DECISIONS.md`, `../STATE.md` (except your own progress line),
+  `../README.md`, `../AGENTS.md`, or anything in `../liber-lib/`.
+- If the item is blocked, wrong, or turns out to be two items: stop and report. Do not substitute a
+  different item and do not invent scope to fill the session.
+
+## 2. Read order
+
+1. `../AGENTS.md` — the protocol you are about to follow.
+2. `../STATE.md` — the goal and what was last verified.
+3. Your row in `../ROADMAP.md` — the **Done when** is your definition of success.
+4. This folder's `DESIGN_REVIEW_v2.md`, **only the sections the row's Source names**.
+5. `LiberAudio_Project_Spec_v1.md`, **only for product intent** — it is partly superseded and its
+   banner says where. Never implement against a superseded section.
+
+`DESIGN_REVIEW_v2.md` §5 is the canonical test list for the core. Write those tests; they are the
+product, not an afterthought.
+
+## 3. What exists
+
+- `LiberAudio_Project_Spec_v1.md` — the original v1 spec, with a status banner. Source of truth for
+  *what the product is*; superseded on §5–§7.
+- `DESIGN_REVIEW_v2.md` — the failure-mode review, the ledger schema, the adversarial suite, the
+  liber-lib contract and the stack verdict. **This is the load-bearing document.**
+- No code, no `package.json`, no toolchain. SR-01 creates the first of them.
+
+## 4. Contracts you must not break
+
+These are the product. A refactor that weakens one is a regression even if the tests still pass.
+
+1. **No silent drop.** Every candidate ends in exactly one visible place: written, surfaced,
+   skipped-with-reason, blocked, or unresolved. Nothing leaves the pipeline unaccounted for, and
+   every skip is inspectable and reversible in the UI.
+2. **Write-once, per `(provider, playlist)`.** "Already handled" is a property of a playlist, not of a
+   song. The key is `isrc | provider_track_id`, never OCR text.
+3. **A claim is not a fact.** `state = 'written'` with `verified_at = null` is unproven. Anything that
+   reads the ledger must check `verified_at`, and reconcile resolves the in-between.
+4. **Reconcile is read-only.** It never writes to a provider. Never reconcile in the seconds after a
+   write: Apple documents propagation delay, so an immediate read-back produces false drift.
+5. **A user deletion is respected.** A track confirmed written and later absent is `removed_by_user`,
+   never silently re-added.
+6. **Quota is charged on confirmed writes only**, keyed by attempt id. Crashes must not cost the user
+   a rescue.
+7. **The core is pure TypeScript.** No `react-native`, `expo-*` or UI import may be reachable from the
+   core package. One test asserts this.
+8. **Errors are typed:** `transient`, `rate_limited`, `auth_expired`, `unavailable`, `not_found`. Only
+   the first two retry automatically.
+
+## 5. Boundaries
+
+- **No audio, ever.** No downloading, no DRM work, no streams saved to disk. Metadata and playlists only.
+- **No scraping.** Not as a fallback for anything.
+- **No live Spotify API** (D13). Spotify is a manual export: deep links and copyable text.
+- **No accounts, no server-side user data.** The only backend is a stateless token minter, and only
+  when SR-07/SR-11 needs it.
+- **Android: system Photo Picker only.** No `READ_MEDIA_IMAGES`. This is a submission-blocking policy
+  risk, not a preference.
+- **No new dependency** without an entry in `DECISIONS.md`. The app necessarily has a build chain; that
+  is not a licence to add libraries.
+
+## 6. Toolchain, so you do not invent one
+
+- TypeScript, strict. Core tests run on `node --test` — no test framework dependency.
+- Preferred: `node --experimental-strip-types --test 'core/test/**/*.test.ts'` on Node ≥ 22.6, which
+  means **erasable syntax only** in core (string unions, no `enum`, no parameter properties).
+  Typecheck with `tsc --noEmit`.
+- If that flag proves unreliable on the installed Node (v22.21.1), fall back to `tsc` emitting to
+  `dist/` and run `node --test` on the compiled output. Pick one, record the choice in
+  `../STATE.md` § Notes, and stop debating it.
+- Core lives in `core/` and exports plain functions plus the SQL schema as a string or `.sql` file.
+  It must be runnable without a simulator.
+
+## 7. Done, and how to report
+
+**Done** = the row's *Done when* command passes, verbatim, with the output captured. Not "it compiles",
+not "the logic looks right".
+
+Report in ≤ 12 lines: the item ID, what changed (files, one clause each), the exact command run and
+its exit status, what was **not** verified, and the one thing you would do next. If something failed,
+say it failed and show the first useful error line. A clean report of a failure is worth more than a
+hopeful report of a success.
+
+## 8. Traps that have already cost time
+
+- **Expo Go cannot run this app.** Native modules (OCR, MusicKit) rule it out permanently. Development
+  builds only.
+- **ML Kit returns no per-block confidence score.** `ocrConfidence` must be a parser-derived heuristic,
+  or it must be dropped. Do not build UI on a number that does not exist.
+- **The Android picker cannot be defaulted to an album.** Open the Albums tab and say so in the copy.
+  Selection per session is also capped, so design for multiple sessions.
+- **Apple's add-tracks endpoint documents no duplicate rejection** and warns of propagation delay.
+  Idempotency is the adapter's job, from a membership set, never the provider's.
+- **The karaoke trap is the most common wrong match**: right title, wrong recording. Vetoes are always
+  on (D11).
+- **One absolute similarity threshold is not a decision.** Use the margin between top two.
+- **`localhost` and `127.0.0.1` are different strings** to every OAuth provider you will touch later.
+
+## 9. If you are unsure
+
+Make the smallest reasonable choice, write one line about it in `../STATE.md` § Notes, and continue.
+Ask only when a §4 contract or a §5 boundary would break — then ask one specific question, with the
+options already weighed.
