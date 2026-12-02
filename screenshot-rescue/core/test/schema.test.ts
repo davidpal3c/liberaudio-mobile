@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 
 import {
+  LEDGER_MIGRATIONS,
   LEDGER_SCHEMA_VERSION,
   UnsupportedSchemaVersionError,
   ledgerSchemaSql,
@@ -40,7 +41,13 @@ test("migrating twice is a no-op", () => {
   const first = migrateLedger(db);
   const second = migrateLedger(db);
 
-  assert.deepEqual(first.applied, [LEDGER_SCHEMA_VERSION]);
+  // Every migration applies, in order — the test must not assume how many exist.
+  assert.deepEqual(
+    first.applied,
+    LEDGER_MIGRATIONS.map((migration) => migration.version),
+  );
+  assert.equal(first.from, 0);
+  assert.equal(first.to, LEDGER_SCHEMA_VERSION);
   assert.deepEqual(second.applied, []);
   assert.equal(second.from, LEDGER_SCHEMA_VERSION);
   assert.equal(second.to, LEDGER_SCHEMA_VERSION);

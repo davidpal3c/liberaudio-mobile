@@ -21,7 +21,9 @@ export type RescueState =
   | "writing"
   | "written"
   | "failed"
-  | "blocked";
+  | "blocked"
+  /** Confirmed written, later absent: the user deleted it. Terminal (R3). */
+  | "removed_by_user";
 
 export type LedgerErrorKind =
   | "transient"
@@ -90,6 +92,7 @@ export interface Ledger {
   insertRescue(input: NewRescue): RescueRow;
   getRescue(id: RecordingId): RescueRow | undefined;
   findRescue(lookup: RescueLookup): RescueRow | undefined;
+  listRescues(scope: { readonly provider: string; readonly playlistRef?: string | null }): RescueRow[];
   migrate(): MigrationReport;
   close(): void;
 }
@@ -196,6 +199,25 @@ export function insertRescue(db: LedgerDatabase, input: NewRescue): RescueRow {
   return row;
 }
 
+/**
+ * Every row in one `(provider, playlist)` scope, oldest first. Reconcile needs
+ * the whole scope; deriving the row shape in a second place would let the SQL
+ * mapping fork.
+ */
+export function listRescues(
+  db: LedgerDatabase,
+  scope: { readonly provider: string; readonly playlistRef?: string | null },
+): RescueRow[] {
+  return db
+    .prepare(
+      `select ${RESCUE_COLUMNS} from rescue
+        where provider = ? and ifnull(playlist_ref, '') = ?
+        order by id`,
+    )
+    .all(scope.provider, scope.playlistRef ?? "")
+    .map(toRescueRow);
+}
+
 export function getRescue(db: LedgerDatabase, rescueId: RecordingId): RescueRow | undefined {
   const raw = db
     .prepare(`select ${RESCUE_COLUMNS} from rescue where id = ?`)
@@ -262,6 +284,7 @@ export function createLedger(db: LedgerDatabase): Ledger {
     insertRescue: (input) => insertRescue(db, input),
     getRescue: (rescueId) => getRescue(db, rescueId),
     findRescue: (lookup) => findRescue(db, lookup),
+    listRescues: (scope) => listRescues(db, scope),
     migrate: () => migrateLedger(db),
     close: () => db.close(),
   };

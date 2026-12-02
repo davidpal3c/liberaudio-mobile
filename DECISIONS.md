@@ -92,6 +92,15 @@ against Spotify.
 
 ---
 
+## D14 — A user removal is a `state` value, not a column
+**Status:** accepted · **2 Dec 2026**
+Drift must be terminal without a new row or column, so reconcile writes the existing `state` column to
+`removed_by_user`, and a later re-add by the user confirms that same row rather than writing a second.
+**Forbids:** a `removed`/`deleted_at` column or a tombstone row for a user removal; re-offering a
+`removed_by_user` row in a write batch.
+
+---
+
 ## Spike results
 
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback
