@@ -31,8 +31,7 @@ _none_ — SR-06 reviewed: two review fixes landed, two regression tests added.
 ## Notes
 
 - SR-02 — DDL once in `core/src/schema.ts`, versioned by `pragma user_version`; `LedgerDatabase` is
-  driver-agnostic, tests use built-in `node:sqlite` (no flag, no dependency), app passes expo-sqlite's
-  sync handle. `core/src/sqlite.ts` sits outside the barrel.
+  driver-agnostic: tests use built-in `node:sqlite`, the app passes expo-sqlite's sync handle.
 - SR-03 — drift sets `state` (D14); reconcile's clock comes from `writeTimesFor`/`lastWriteAt` (SR-06 wires both).
 - SR-04 — vetoes always on (D11); `saveMatchEvidence` persists the ladder on every row, SR-09 renders it.
   Edges: `Pt` folds globally (D15); scoring is hand-rolled.
