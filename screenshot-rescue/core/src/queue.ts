@@ -84,6 +84,17 @@ export interface QueueScope {
   readonly playlistRef?: string | null;
 }
 
+/**
+ * An optional narrowing of the pass. The scan session approves specific rows
+ * (the ones the matcher was sure about) and must not attempt the rest — a
+ * `proposed` row for an unresolved or ambiguous candidate is not writable, even
+ * though `isRescueEligible` admits it (SR-05's re-offer path). Omitted means
+ * every eligible row, which is what a relaunch wants.
+ */
+export interface QueueSelection {
+  readonly onlyIds?: ReadonlySet<number>;
+}
+
 export type WriteOutcome =
   | { readonly kind: "skipped"; readonly state: RescueState }
   | { readonly kind: "written"; readonly attempt: AttemptRow; readonly row: RescueRow }
@@ -512,6 +523,7 @@ export async function runQueue(
   scope: QueueScope,
   provider: RescueProvider,
   options: QueueOptions,
+  selection: QueueSelection = {},
 ): Promise<QueueReport> {
   await recoverInFlight(db, scope, provider, options);
 
@@ -526,7 +538,9 @@ export async function runQueue(
     pausedForAuth: false,
   };
 
-  const rows = listRescues(db, { provider: scope.provider, playlistRef: scope.playlistRef ?? null });
+  const rows = listRescues(db, { provider: scope.provider, playlistRef: scope.playlistRef ?? null }).filter(
+    (row) => selection.onlyIds === undefined || selection.onlyIds.has(row.id),
+  );
   for (const row of rows) {
     if (!isRescueEligible(row)) {
       report.skipped += 1;

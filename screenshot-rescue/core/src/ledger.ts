@@ -23,7 +23,19 @@ export type RescueState =
   | "failed"
   | "blocked"
   /** Confirmed written, later absent: the user deleted it. Terminal (R3). */
-  | "removed_by_user";
+  | "removed_by_user"
+  /**
+   * The user said no to this match (R7). Never written, never resumed; the
+   * tombstone that owns the refusal expires, and `planSession` revives the row
+   * then. Parallel to `removed_by_user`: a decision, not a failure.
+   */
+  | "rejected"
+  /**
+   * Matched, but the top two were too close to choose for the user (R5). Never
+   * approved, so no write path admits it; `planSession` re-derives the pair on
+   * the next scan. Distinct from `rejected`, which is the user's answer.
+   */
+  | "needs_review";
 
 export type LedgerErrorKind =
   | "transient"

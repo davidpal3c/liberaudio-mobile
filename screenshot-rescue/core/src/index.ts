@@ -9,4 +9,7 @@ export * from "./matcher.ts";
 export * from "./query.ts";
 export * from "./match-evidence.ts";
 export * from "./quota.ts";
+export * from "./tombstone.ts";
 export * from "./queue.ts";
+export * from "./apple-music.ts";
+export * from "./session.ts";

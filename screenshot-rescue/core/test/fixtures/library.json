@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T09:00:00.000Z",
+  "tracks": [
+    {
+      "id": "spotify:track:owned1",
+      "isrc": "GBDUW0000059",
+      "title": "Get Lucky",
+      "artists": ["Daft Punk", "Pharrell Williams"],
+      "album": { "name": "Random Access Memories" },
+      "durationMs": 369000
+    },
+    {
+      "id": "spotify:track:owned2",
+      "isrc": null,
+      "title": "Creep",
+      "artists": ["Radiohead"],
+      "album": { "name": "Pablo Honey" },
+      "durationMs": 238000
+    },
+    {
+      "id": "spotify:track:owned3",
+      "isrc": "USUM71703861",
+      "title": "Midnight City",
+      "artists": ["M83"],
+      "album": { "name": "Hurry Up, We're Dreaming" },
+      "durationMs": 244000
+    }
+  ],
+  "likes": [],
+  "playlists": []
+}

@@ -122,6 +122,27 @@ sixth error kind for "unknown", or auto-retrying an attempt the app cannot ident
 
 ---
 
+## D17 — Ambiguity is a row state, and a relaunch writes only what was approved
+**Status:** accepted · **3 Dec 2026**
+A coin-flip match is never auto-written and never `rejected` (that means the user said no): a fresh
+pass keeps it out of the ledger, an existing row is parked `needs_review`, and a rescan revives it so
+the pair is shown again. `writableRowIds` returns `approved|writing` only — `proposed` is a match
+nobody approved, and a relaunch must not turn the review screen into an auto-add.
+**Forbids:** writing a `needs_review` row, letting `resumeSession` write `proposed`, or reusing
+`rejected` for "needs your call".
+
+---
+
+## D18 — Recap buckets: a provider refusal is blocked; ownership matches ISRC *or* spelling
+**Status:** accepted · **3 Dec 2026**
+`unavailable`/`failed` counts as `blocked`, not `unresolved`: the match was right and the user has
+nothing to re-pick. The owned index answers `has()` on the ISRC **or** the content key, because OCR
+rarely yields an ISRC and an import that only helps perfect scans is not worth importing.
+**Forbids:** a fifth recap bucket (the invariant stays `written + skipped + blocked + unresolved =
+candidates`), and an owned index keyed on ISRC alone.
+
+---
+
 ## Spike results
 
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback
