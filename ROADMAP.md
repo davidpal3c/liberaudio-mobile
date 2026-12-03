@@ -24,11 +24,11 @@ invalidate the plan, so it must fail early rather than late.
 | SR-05 | Rescue queue, attempt UUIDs, quota idempotency | review §2 R8/R10 | crash-retry test writes no duplicate; a refunded write is not charged twice against quota | done |
 | SR-06 | Mock Apple Music adapter and mock end-to-end (review → write → recap) | review §5, spec §6.2 | all 12 checks in `DESIGN_REVIEW_v2.md` §5 pass against mocks, including kill/resume at three points | done |
 | SR-07 | **Native spike** (parallel): OCR on both OSes; one real MusicKit call on iOS and one on Android | review §7 | a dated `Spike results` entry in `DECISIONS.md` records pass/fail per platform, and D10 is confirmed or overturned | blocked — needs Apple Developer account, a device with an active subscription, and the MusicKit `.aar`s |
-| SR-08 | `liber-lib` import and local index, behind Settings | review §6 | importing the fixture `library.json` tags owned/not-owned and reports the count; an unknown `schemaVersion` is refused; the app works unchanged with no import | todo |
+| SR-08 | `liber-lib` import and local index, behind Settings | review §6 | importing the fixture `library.json` tags owned/not-owned and reports the count; an unknown `schemaVersion` is refused; the app works unchanged with no import | done |
 | SR-09 | Review, write and recap UI (every skip visible, with reason and undo) | spec §6.2, review §1 | recap reconciles `written + skipped + blocked + unresolved = candidates`; every skipped row is inspectable and reversible | todo |
-| SR-10 | Acquisition: iOS resumable indexer, Android picker flow | spec §4, review §7 | iOS index resumes across a kill with per-asset checkpoints; Android multi-session flow shows a running count | todo |
+| SR-10 | Acquisition: iOS resumable indexer, Android picker flow | spec §4, review §7 | iOS index resumes across a kill with per-asset checkpoints; Android multi-session flow shows a running count; **cannot close while SR-07 is unrun** — the Android half only exists if SR-07 confirms Android MusicKit (D10) | todo |
 | SR-11 | Billing and paywall at all triggers | spec §7 | three SKUs; quota enforced from entitlement; restore purchases works | todo |
-| SR-12 | Beta and store submission | spec §10 | TestFlight and Play internal track live; review notes cover the photo-permission rationale | todo |
+| SR-12 | Beta and store submission | spec §10 | TestFlight and Play internal track live; review notes cover the photo-permission rationale; **cannot close while SR-07 is unrun** — store copy and platform claims depend on the D10 outcome | todo |
 
 ## liber-lib
 

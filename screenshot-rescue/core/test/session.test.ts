@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { createAppleMusicAdapter } from "../src/apple-music.ts";
-import { recordingIdentity } from "../src/identity.ts";
+import { importLibrarySnapshot } from "../src/library.ts";
 import { readMatchEvidence } from "../src/match-evidence.ts";
 import type { Candidate } from "../src/matcher.ts";
 import type { LadderQuery } from "../src/query.ts";
 import { chargesFor, quotaUsed } from "../src/quota.ts";
 import type { RescueState } from "../src/ledger.ts";
-import type { OwnedIndex, Recap, ScanCandidate, SessionOptions } from "../src/session.ts";
+import type { Recap, ScanCandidate, SessionOptions } from "../src/session.ts";
 import {
   planSession,
   recapSession,
@@ -474,33 +474,15 @@ test("§5.11 — a rejected match stays rejected until its tombstone expires", a
 });
 
 test("§5.12 — a first scan with a liber-lib import defaults owned tracks to skip", async () => {
-  const snapshot = JSON.parse(
+  // The real import, over a fixture shaped like liber-lib's export. This is
+  // the wiring the app will use; there is no stub index left to drift from it.
+  const imported = importLibrarySnapshot(
     readFileSync(new URL("./fixtures/library.json", import.meta.url), "utf8"),
-  ) as {
-    schemaVersion: number;
-    tracks: Array<{ isrc: string | null; title: string; artists: string[] }>;
-  };
-  assert.equal(snapshot.schemaVersion, 1);
-
-  const keys = new Set<string>();
-  for (const track of snapshot.tracks) {
-    const identity = recordingIdentity({
-      title: track.title,
-      artist: track.artists[0] ?? "",
-      isrc: track.isrc,
-    });
-    // Both, because OCR rarely reads an ISRC: a snapshot track must still be
-    // recognised by its spelling, or the import only works for perfect scans.
-    keys.add(identity.key);
-    keys.add(identity.contentKey);
-  }
-  const owned: OwnedIndex = {
-    size: snapshot.tracks.length,
-    has: (fields) => {
-      const identity = recordingIdentity({ title: fields.title, artist: fields.artist, isrc: fields.isrc });
-      return keys.has(identity.key) || keys.has(identity.contentKey);
-    },
-  };
+  );
+  const owned = imported.index;
+  assert.equal(imported.summary.trackCount, 3);
+  assert.equal(imported.summary.isrcCount, 2, "one fixture track deliberately has no ISRC");
+  assert.equal(imported.summary.snapshotAt, "2026-12-01T04:57:59.985Z");
 
   const h = harness({
     catalogue: [
@@ -533,6 +515,35 @@ test("§5.12 — a first scan with a liber-lib import defaults owned tracks to s
   assert.equal(summary.recap.written, 2, "only the new tracks are rescued");
   assert.equal(summary.recap.candidates, 5);
   assert.equal(h.mock.searches.length, 2, "an owned track is never searched");
+  assertBalanced(summary.recap);
+});
+
+test("§5.12 — with no import the same scan searches and writes every candidate", async () => {
+  const h = harness({
+    catalogue: [
+      ...getLuckyCatalogue(),
+      { id: "trk-creep", title: "Creep", artist: "Radiohead" },
+      { id: "trk-midnight-city", title: "Midnight City", artist: "M83" },
+      { id: "trk-new-1", title: "New One", artist: "Someone" },
+      { id: "trk-new-2", title: "New Two", artist: "Someone Else" },
+    ],
+  });
+
+  const candidates = [
+    shot("Get Lucky", "Daft Punk"),
+    shot("Creep", "Radiohead"),
+    shot("Midnight City", "M83"),
+    shot("New One", "Someone"),
+    shot("New Two", "Someone Else"),
+  ];
+
+  const plan = await planSession(h.ledger.db, h.adapter, candidates, h.options());
+  const summary = await writeSession(h.ledger.db, h.adapter, plan, h.options());
+
+  assert.equal(summary.recap.skipped, 0, "nothing is owned when nothing was imported");
+  assert.equal(summary.recap.skips.filter((skip) => skip.reason === "already_owned").length, 0);
+  assert.equal(summary.recap.written, 5);
+  assert.equal(h.mock.searches.length, 5, "every candidate is searched");
   assertBalanced(summary.recap);
 });
 

@@ -4,16 +4,15 @@ Only mutable file; rewrite at the start and end of each session, ≤40 lines. **
 
 ## Goal
 
-`SR-08` — `liber-lib` import and local index, behind Settings. (`SR-06` closed 3 Dec 2026.)
+`SR-09` — review, write and recap UI. (`SR-08` closed 3 Dec 2026; `SR-06` before it.)
 
 ## In flight
 
-_none_ — SR-06 reviewed: two review fixes landed, two regression tests added.
+_none_ — SR-08 reviewed: real importer, fixture matched to the producer's shape.
 
 ## Next
 
-1. `SR-08` — `liber-lib` import and local index
-2. `SR-09` — review, write and recap UI
+1. `SR-09` — review, write and recap UI
 
 ## Blocked
 
@@ -22,8 +21,7 @@ _none_ — SR-06 reviewed: two review fixes landed, two regression tests added.
 
 ## Verified
 
-- `core`: `npm --prefix core test` → **97/97, exit 0**; `typecheck` → **0**; `screenshot-rescue` `npm test` → **0**,
-  3 Dec 2026.
+- `core` `npm test` → **106/106, exit 0**; `typecheck` → **0**; `screenshot-rescue` `npm test` → **0**, 3 Dec 2026.
 - File ledger probed 2 Dec 2026: WAL, reopen keeps row+alias, unknown `user_version` refused, failed
   migration leaves 0.
 - `liber-lib`: **55/55**, 1 Dec 2026 (unchanged).
@@ -38,3 +36,5 @@ _none_ — SR-06 reviewed: two review fixes landed, two regression tests added.
 - SR-05 — attempts/charges are rows (D16); `written_at` re-stamps per attempt, a confirm never moves it.
 - SR-06 — ambiguity is a state (D17); recap buckets per D18. Not verified: expo-sqlite, real MusicKit,
   and recovery inside Apple's propagation window can still duplicate if a relaunch is immediate.
+- SR-08 — import is pure text→index; a bad track fails the whole file; only `{id,name}` artists accepted.
+- SR-09/SR-10 sit on D10's **proposed** iOS-first default until SR-07 runs; Android MusicKit is unproven.

@@ -1,32 +1,61 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T09:00:00.000Z",
+  "source": "spotify",
+  "takenAt": "2026-12-01T04:57:59.985Z",
+  "profile": { "id": "me", "displayName": "You" },
   "tracks": [
     {
-      "id": "spotify:track:owned1",
-      "isrc": "GBDUW0000059",
+      "id": "t001",
+      "uri": "spotify:track:t001",
+      "isrc": "USQX91300839",
       "title": "Get Lucky",
-      "artists": ["Daft Punk", "Pharrell Williams"],
-      "album": { "name": "Random Access Memories" },
-      "durationMs": 369000
+      "artists": [
+        { "id": "a-daft", "name": "Daft Punk" },
+        { "id": "a-pharrell", "name": "Pharrell Williams" },
+        { "id": "a-nile", "name": "Nile Rodgers" }
+      ],
+      "album": { "id": "al-ram", "name": "Random Access Memories", "releaseDate": "2013-05-17" },
+      "durationMs": 369000,
+      "explicit": false,
+      "isLocal": false
     },
     {
-      "id": "spotify:track:owned2",
+      "id": "t002",
+      "uri": "spotify:track:t002",
       "isrc": null,
       "title": "Creep",
-      "artists": ["Radiohead"],
-      "album": { "name": "Pablo Honey" },
-      "durationMs": 238000
+      "artists": [{ "id": "a-radiohead", "name": "Radiohead" }],
+      "album": { "id": "al-pablo", "name": "Pablo Honey", "releaseDate": "1993-02-22" },
+      "durationMs": 238000,
+      "explicit": false,
+      "isLocal": false
     },
     {
-      "id": "spotify:track:owned3",
+      "id": "t003",
+      "uri": "spotify:track:t003",
       "isrc": "USUM71703861",
       "title": "Midnight City",
-      "artists": ["M83"],
-      "album": { "name": "Hurry Up, We're Dreaming" },
-      "durationMs": 244000
+      "artists": [{ "id": "a-m83", "name": "M83" }],
+      "album": { "id": "al-hurry", "name": "Hurry Up, We're Dreaming", "releaseDate": "2011-10-18" },
+      "durationMs": 244000,
+      "explicit": false,
+      "isLocal": false
     }
   ],
-  "likes": [],
-  "playlists": []
+  "likes": [{ "trackId": "t001", "addedAt": "2024-01-15T10:00:00Z" }],
+  "playlists": [
+    {
+      "id": "p-owned",
+      "name": "Already Yours",
+      "description": "Imported, not rescued.",
+      "owner": { "id": "me", "displayName": "You" },
+      "isPublic": false,
+      "isCollaborative": false,
+      "trackCount": 2,
+      "items": [
+        { "position": 0, "trackId": "t001", "addedAt": "2024-01-15T10:00:00Z", "addedBy": "me" },
+        { "position": 1, "trackId": "t002", "addedAt": "2024-02-02T10:00:00Z", "addedBy": "me" }
+      ]
+    }
+  ]
 }
