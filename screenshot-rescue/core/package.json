@@ -6,7 +6,8 @@
   "description": "Pure TypeScript core: recording identity, normalisation and alias resolution. No React Native, no Expo, no I/O.",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./mock": "./src/mock/apple-music.ts"
   },
   "engines": {
     "node": ">=22.6"

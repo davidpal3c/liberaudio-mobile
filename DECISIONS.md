@@ -143,6 +143,37 @@ candidates`), and an owned index keyed on ISRC alone.
 
 ---
 
+## D19 — Skips are durable; a review choice is a stored row
+**Status:** accepted · **3 Dec 2026**
+`scan_skip` records every scan refusal so a recap after a relaunch still lists it and balances;
+`decideReview` persists the chosen top, runner-up, or vetoed "show anyway" (D11) as an approved row.
+Undo lifts a rejection tombstone, re-plans an `already_owned`/`duplicate` candidate, and approves a
+`needs_review` pair; `already_handled` is a playlist fact with no re-add in v1.
+**Forbids:** a recap that knows only this pass's skips; re-adding an `already_handled` track.
+
+---
+
+## D20 — The app is Expo SDK 58, verified in Expo Go on Android
+**Status:** accepted · **3 Dec 2026**
+`app/` is Expo SDK 58 + TypeScript strict + Expo Router; approved deps are Router's peers,
+`expo-sqlite`, `expo-document-picker`, `expo-file-system`, with `jest-expo` and
+`@testing-library/react-native` in dev. Name LiberAudio, slug `liberaudio`, bundle `com.liberaudio.app`.
+SR-09 is verified in Expo Go on an Android emulator; iOS waits for Xcode 26.4+ or EAS (SR-07).
+**Forbids:** Zustand/Sentry/RevenueCat before their row; calling Expo Go an iOS or native-module check.
+
+---
+
+## D21 — The recap is the scope's ledger, and the owned index answers a retry
+**Status:** accepted · **3 Dec 2026**
+`recapScope` counts every row in the scope plus every refusal still standing, so a relaunch and a
+fresh run report the same numbers; a scan's own result is the plan it produced, not the recap. A
+candidate that reaches the catalogue search consults the owned index first, so an unresolved retry
+becomes `already_owned` and its row stays retryable if the snapshot goes away.
+**Forbids:** a recap that mixes scope rows with one scan's skips; searching a candidate the imported
+snapshot already owns; deleting the row a skip accounts for.
+
+---
+
 ## Spike results
 
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback

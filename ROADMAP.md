@@ -11,8 +11,8 @@ says otherwise.
 
 ## screenshot-rescue
 
-Sequencing: **no UI before SR-06.** SR-07 runs in parallel from week one — it is the only row that can
-invalidate the plan, so it must fail early rather than late.
+Sequencing: **no UI before SR-06 and SR-13.** SR-07 runs in parallel from week one — it is the only row
+that can invalidate the plan, so it must fail early rather than late.
 
 | ID | Item | Source | Done when | Status |
 |---|---|---|---|---|
@@ -25,7 +25,8 @@ invalidate the plan, so it must fail early rather than late.
 | SR-06 | Mock Apple Music adapter and mock end-to-end (review → write → recap) | review §5, spec §6.2 | all 12 checks in `DESIGN_REVIEW_v2.md` §5 pass against mocks, including kill/resume at three points | done |
 | SR-07 | **Native spike** (parallel): OCR on both OSes; one real MusicKit call on iOS and one on Android | review §7 | a dated `Spike results` entry in `DECISIONS.md` records pass/fail per platform, and D10 is confirmed or overturned | blocked — needs Apple Developer account, a device with an active subscription, and the MusicKit `.aar`s |
 | SR-08 | `liber-lib` import and local index, behind Settings | review §6 | importing the fixture `library.json` tags owned/not-owned and reports the count; an unknown `schemaVersion` is refused; the app works unchanged with no import | done |
-| SR-09 | Review, write and recap UI (every skip visible, with reason and undo) | spec §6.2, review §1 | recap reconciles `written + skipped + blocked + unresolved = candidates`; every skipped row is inspectable and reversible | todo |
+| SR-13 | Durable skips and review decisions in core: `scan_skip`, `recordSkips`/`listSkips`/`recapScope`, `decideReview`, `undoSkip`, and a `mock` subpath export for the app | review §1, §4, §5.2; D19 | a recap read after a relaunch lists every skip and balances; a runner-up and a vetoed "show anyway" both persist a writable row; every undo path is tested; `npm --prefix core test` and `npm --prefix core run typecheck` pass from `screenshot-rescue/` | done |
+| SR-09 | App shell, Settings import and review/write/recap UI (every skip visible, with reason and undo) | spec §6.2, review §1, §6; D20 | the app runs in Expo Go; Settings imports `library.json` and reports "indexed N tracks, snapshot of date"; recap reconciles `written + skipped + blocked + unresolved = candidates`; every skipped row is inspectable and reversible | todo |
 | SR-10 | Acquisition: iOS resumable indexer, Android picker flow | spec §4, review §7 | iOS index resumes across a kill with per-asset checkpoints; Android multi-session flow shows a running count; **cannot close while SR-07 is unrun** — the Android half only exists if SR-07 confirms Android MusicKit (D10) | todo |
 | SR-11 | Billing and paywall at all triggers | spec §7 | three SKUs; quota enforced from entitlement; restore purchases works | todo |
 | SR-12 | Beta and store submission | spec §10 | TestFlight and Play internal track live; review notes cover the photo-permission rationale; **cannot close while SR-07 is unrun** — store copy and platform claims depend on the D10 outcome | todo |

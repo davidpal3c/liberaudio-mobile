@@ -20,7 +20,7 @@ import {
 import { listRescues } from "../src/ledger.ts";
 import { openMemoryLedger } from "../src/sqlite.ts";
 import { liftTombstone, rejectRescue, tombstoneFor } from "../src/tombstone.ts";
-import { MockAppleMusicTransport } from "./support/apple-music-mock.ts";
+import { MockAppleMusicTransport } from "../src/mock/apple-music.ts";
 
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;

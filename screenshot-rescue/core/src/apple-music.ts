@@ -13,7 +13,7 @@
  *
  * The transport is injected and deliberately tiny: SR-07 swaps it for MusicKit
  * (iOS) and the Android equivalent without touching this logic, and the mock
- * in `test/support/` is the same seam. Errors are typed, because only
+ * in `src/mock/apple-music.ts` is the same seam. Errors are typed, because only
  * `transient` and `rate_limited` retry (contract 8).
  */
 

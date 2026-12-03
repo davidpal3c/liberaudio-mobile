@@ -1,6 +1,6 @@
 /**
- * A mock Apple Music transport for the §5 suite. Not exported from the barrel:
- * nothing mock-shaped ships in `core/src/index.ts`.
+ * A mock Apple Music transport for the §5 suite and the app's demo mode. It is
+ * a subpath export (`screenshot-rescue-core/mock`), never in the barrel.
  *
  * It models the three provider behaviours the adapter has to survive:
  *   - no duplicate rejection — adding an id twice is accepted, so idempotency
@@ -11,11 +11,11 @@
  *     landed) or after (the track landed, the response never arrived).
  */
 
-import type { AppleMusicAddResult, AppleMusicPlaylistSnapshot, AppleMusicTransport } from "../../src/apple-music.ts";
-import type { Candidate } from "../../src/matcher.ts";
-import { textScore } from "../../src/matcher.ts";
-import { normaliseArtist, normaliseTitle } from "../../src/normalise.ts";
-import type { LadderQuery } from "../../src/query.ts";
+import type { AppleMusicAddResult, AppleMusicPlaylistSnapshot, AppleMusicTransport } from "../apple-music.ts";
+import type { Candidate } from "../matcher.ts";
+import { textScore } from "../matcher.ts";
+import { normaliseArtist, normaliseTitle } from "../normalise.ts";
+import type { LadderQuery } from "../query.ts";
 
 export interface MockAddCall {
   readonly trackId: string;

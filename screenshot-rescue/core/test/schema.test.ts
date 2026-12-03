@@ -26,7 +26,7 @@ test("a fresh database migrates from empty", () => {
   assert.equal(migrateLedger(db).from, 0);
 
   const objects = schemaObjects(db);
-  for (const table of ["rescue", "rescue_alias", "scan_asset", "tombstone"]) {
+  for (const table of ["rescue", "rescue_alias", "scan_asset", "tombstone", "scan", "scan_skip"]) {
     assert.ok(objects.includes(table), `missing table ${table}`);
   }
   assert.ok(objects.includes("rescue_identity"), "the identity unique index is missing");
@@ -55,13 +55,43 @@ test("migrating twice is a no-op", () => {
 
 test("the schema is the one in the review, in one place", () => {
   const sql = ledgerSchemaSql();
-  for (const table of ["create table rescue", "create table rescue_alias", "create table scan_asset", "create table tombstone"]) {
+  for (const table of [
+    "create table rescue",
+    "create table rescue_alias",
+    "create table scan_asset",
+    "create table tombstone",
+    "create table scan",
+    "create table scan_skip",
+  ]) {
     assert.ok(sql.includes(table), `the DDL lost ${table}`);
   }
   // The trust boundary and the identity rule are part of the schema, not the code.
   assert.ok(sql.includes("verified_at"));
   assert.ok(sql.includes("ifnull(isrc, content_key)"));
   assert.ok(sql.includes("ifnull(playlist_ref, '')"));
+});
+
+test("a v2 ledger gains the scan tables without losing a row", () => {
+  const db = freshDb();
+  for (const migration of LEDGER_MIGRATIONS.filter((entry) => entry.version <= 2)) {
+    db.exec(migration.sql);
+    db.exec(`pragma user_version = ${migration.version}`);
+  }
+  db.exec(
+    "insert into rescue (content_key, artist, title, provider, state, first_seen_at, last_seen_at) " +
+      "values ('a|b', 'A', 'B', 'apple_music', 'written', 1, 1)",
+  );
+
+  const report = migrateLedger(db);
+  assert.deepEqual(
+    report.applied,
+    LEDGER_MIGRATIONS.filter((entry) => entry.version > 2).map((entry) => entry.version),
+  );
+  assert.ok(schemaObjects(db).includes("scan_skip"), "migration 3 did not add the skip table");
+  const version = db.prepare("pragma user_version").get() as { user_version: number };
+  assert.equal(version.user_version, LEDGER_SCHEMA_VERSION);
+  const stored = db.prepare("select count(*) as n from rescue").get() as { n: number };
+  assert.equal(stored.n, 1, "the existing rescue survived the migration");
 });
 
 test("an unknown schema version is refused with a readable message", () => {

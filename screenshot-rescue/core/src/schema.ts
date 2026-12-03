@@ -152,10 +152,46 @@ create table quota_ledger (
 create unique index quota_live on quota_ledger (rescue_id) where refunded_at is null;
 `;
 
+/**
+ * Durable skips (SR-13, D19). A plan's refusals are rows, not the caller's
+ * memory. `scan` takes a row even when nothing was refused, so a clean scan
+ * recaps as zero rather than inheriting the last scan that skipped something.
+ */
+const MIGRATION_3 = `
+create table scan (
+  scan_id      text primary key,
+  provider     text not null,
+  playlist_ref text,
+  started_at   integer not null
+);
+create index scan_scope on scan (provider, ifnull(playlist_ref, ''), started_at);
+
+-- One row per refused candidate in a scan. row_id is set when the refusal
+-- is accounted by a rescue row (already handled / rejected / needs review).
+-- undone_at closes the skip without deleting it: the audit trail stays.
+create table scan_skip (
+  id           integer primary key,
+  scan_id      text not null references scan(scan_id),
+  candidate_id text not null,
+  artist       text not null,
+  title        text not null,
+  album        text,
+  isrc         text,
+  reason       text not null,             -- duplicate|already_handled|already_owned|rejected|needs_review
+  detail       text not null,
+  row_id       integer references rescue(id),
+  created_at   integer not null,
+  undone_at    integer,
+  unique (scan_id, candidate_id)
+);
+create index scan_skip_scan on scan_skip (scan_id, id);
+`;
+
 /** Append a new entry; never edit one that has shipped. */
 export const LEDGER_MIGRATIONS: readonly LedgerMigration[] = [
   { version: 1, sql: MIGRATION_1 },
   { version: 2, sql: MIGRATION_2 },
+  { version: 3, sql: MIGRATION_3 },
 ];
 
 export const LEDGER_SCHEMA_VERSION = LEDGER_MIGRATIONS.reduce(
