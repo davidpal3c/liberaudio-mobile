@@ -32,7 +32,10 @@ product, not an afterthought.
   *what the product is*; superseded on §5–§7.
 - `DESIGN_REVIEW_v2.md` — the failure-mode review, the ledger schema, the adversarial suite, the
   liber-lib contract and the stack verdict. **This is the load-bearing document.**
-- No code, no `package.json`, no toolchain. SR-01 creates the first of them.
+- `core/` — the pure TypeScript package (SR-01…SR-13): identity, matcher, ledger, queue, session.
+  `npm --prefix core test` and `npm --prefix core run typecheck` from `screenshot-rescue/`.
+- `app/` — the Expo SDK 58 shell (SR-09, D20): Expo Router screens over `core`, expo-sqlite as the
+  driver. No OCR or MusicKit yet; the Scan screen runs the core's mock provider as a sample batch.
 
 ## 4. Contracts you must not break
 
@@ -92,8 +95,12 @@ hopeful report of a success.
 
 ## 8. Traps that have already cost time
 
-- **Expo Go cannot run this app.** Native modules (OCR, MusicKit) rule it out permanently. Development
-  builds only.
+- **Expo Go cannot run the OCR or MusicKit features** (SR-10+): native modules rule those out
+  permanently, and a development build is required. The SR-09 shell has neither, so it *is* verified in
+  Expo Go on Android (D20) — never describe that run as a native-module check.
+- **In Expo Go the picker's cache copy is unreadable.** `copyToCacheDirectory: true` returns a `file://`
+  path under the host app's cache, outside the experience sandbox, and expo-file-system refuses it with
+  "Missing 'READ' permission". Import reads the picker's `content://` URI instead (SR-09, 5 Dec 2026).
 - **ML Kit returns no per-block confidence score.** `ocrConfidence` must be a parser-derived heuristic,
   or it must be dropped. Do not build UI on a number that does not exist.
 - **The Android picker cannot be defaulted to an album.** Open the Albums tab and say so in the copy.

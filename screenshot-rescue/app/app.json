@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "LiberAudio",
+    "slug": "liberaudio",
+    "version": "0.0.0",
+    "scheme": "liberaudio",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.liberaudio.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.liberaudio.app"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
