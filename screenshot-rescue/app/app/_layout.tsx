@@ -25,6 +25,7 @@ export default function RootLayout() {
         <Stack.Screen name="review" options={{ title: "Review" }} />
         <Stack.Screen name="recap" options={{ title: "Recap" }} />
         <Stack.Screen name="settings" options={{ title: "Settings" }} />
+        <Stack.Screen name="ocr-probe" options={{ title: "OCR probe" }} />
       </Stack>
     </>
   );

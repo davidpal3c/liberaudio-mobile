@@ -103,6 +103,16 @@ hopeful report of a success.
   "Missing 'READ' permission". Import reads the picker's `content://` URI instead (SR-09, 5 Dec 2026).
 - **ML Kit returns no per-block confidence score.** `ocrConfidence` must be a parser-derived heuristic,
   or it must be dropped. Do not build UI on a number that does not exist.
+- **ML Kit measures y downwards from the image's top; `OcrLine.top` grows upwards from the bottom.**
+  The conversion belongs in `app/src/ocr.ts` and nowhere else. Skip it and every page refuses as
+  `no_artist` while the text reads perfectly, which looks like a parser bug and is not (5 Dec 2026).
+- **From SR-10 a development build is the only way to run the app,** and it needs one ABI: prebuild
+  generates `app/android/gradle.properties`, where `reactNativeArchitectures=x86_64` on the emulator
+  avoids building four ABIs for nothing. Prebuild also rewrites `npm run android` to `expo run:android`.
+  `app/android/` is generated, gitignored, and never edited by hand for a fix.
+- **Fixtures go into the app's own sandbox, not `/sdcard`.** The redirect has to run inside `run-as`:
+  `cat file | adb shell "run-as com.liberaudio.app sh -c 'cat > files/shazam/name.jpg'"` — without the
+  outer quotes the redirect lands outside the sandbox and fails with a bare "No such file".
 - **The Android picker cannot be defaulted to an album.** Open the Albums tab and say so in the copy.
   Selection per session is also capped, so design for multiple sessions.
 - **Apple's add-tracks endpoint documents no duplicate rejection** and warns of propagation delay.

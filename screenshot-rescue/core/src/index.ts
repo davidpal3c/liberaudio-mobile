@@ -14,3 +14,4 @@ export * from "./queue.ts";
 export * from "./apple-music.ts";
 export * from "./session.ts";
 export * from "./library.ts";
+export * from "./layout.ts";

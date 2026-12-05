@@ -4,37 +4,37 @@ Only mutable file; rewrite at the start and end of each session, ≤40 lines. **
 
 ## Goal
 
-`SR-10` — acquisition: iOS resumable indexer, Android picker flow. (`SR-09` closed 5 Dec 2026.)
+`SR-07` — native spike: OCR on both OSes, one real MusicKit call on each. Android OCR half is run.
 
 ## In flight
 
-Nothing. `5c94300` pushed to `main`; working tree clean.
+Nothing. `SR-07` stays `blocked` for its iOS and MusicKit halves, so D10 is still open.
 
 ## Next
 
-1. `SR-07`'s **Android** half — ML Kit in a dev build on `android-35`; no Apple account needed.
-2. The OCR parser can be built and tested in `core` first, from block fixtures; no native build needed.
+1. `SR-07`'s MusicKit halves and iOS OCR — paid Apple account, a subscribed device, Xcode 26.4+.
+2. `SR-10` without a device: wire OCR → `extractCandidate` → `planSession` into the Scan screen; grow
+   `fixtures/shazam/` with more families (a profile + `<file>.mlkit.json` each).
 3. `LL-01` the moment the owner supplies a Spotify Client ID.
 
 ## Blocked
 
 - `LL-01` — owner's Spotify Client ID (`doctor`: client id missing, no tokens), then `npm run auth`.
-- `SR-07` — a media identifier + private key need a paid Apple Developer account, and a user token
-  needs a device with an active subscription. `SR-10`/`SR-12` stay gated on it (D10).
-- `SR-10`'s iOS indexer — no usable Xcode here (16.0, no simulator runtimes); not an account problem.
+- `SR-07` iOS — Xcode 16.0 here and no simulator runtimes; needs 26.4+ or EAS.
+- `SR-07` MusicKit — a media identifier + key need a paid account; a user token needs a subscribed device.
 
 ## Verified
 
-- `core` `npm test` → **119/119, exit 0**; `core` typecheck → **0**; `app` `tsc --noEmit` → **0**.
-- `app` in Expo Go on `android-35`, 5 Dec 2026: batch → choose → write → recap, 5 = 2 written + 2
-  skipped + 1 unresolved, balances ✓; import reported "indexed 24 tracks, snapshot of 1 Dec 2026";
-  `already_owned` skip shown and undone; force-stop and relaunch kept snapshot + recap (D21).
+- `core` `npm test` → **132/132, exit 0**; `core` typecheck → **0**; `app` `tsc --noEmit` → **0**.
+- ML Kit in a dev build on `android-35`, 5 Dec 2026: **5/5** reference screenshots resolve to the right
+  title and artist through `extractCandidate` (`shazam-v1`), cold start.
+- `app` in Expo Go on `android-35`, 5 Dec 2026 (SR-09, unchanged): recap balances at 5 = 2 + 2 + 0 + 1.
 
 ## Notes
 
-- **Spec §6.3's parser heuristic ("the two largest text blocks") is wrong**, measured on 5 real Shazam
-  screenshots (`.cloud-attachments/*.jpg`, 739×1600 downscaled copies): the cover-art wordmark is the
-  largest block; the title wraps over 2–3 blocks; "LEVEL BEST" + a tagline sit above it; a "Top Songs"
-  row repeats title/artist below; "Play Full Song" OCRs as "J Play Full Song". Anchor on the hero
-  region, merge wrapped lines, emit one candidate per screenshot.
-- Those screenshots are evidence, not fixtures; iOS Shazam, Vision's `confidence` has no ML Kit peer.
+- `app` is a **development-build** app now: prebuild rewrote `npm run android` to `expo run:android`,
+  `android/` is generated and gitignored, and Expo Go can no longer run it — D20 amended, not overturned.
+- OCR dependency: `@infinitered/react-native-mlkit-text-recognition` 5.0.1, bundled model, no Play Services.
+- Tuning a family is a `LayoutProfile` + a golden `<file>.mlkit.json`; the parser is never edited for one.
+- Recognisers disagree on y: ML Kit from the top, `OcrLine.top` from the bottom — convert once, in
+  `app/src/ocr.ts`. `cases.json` records ML Kit reading "Is" as "ls": layout right, text wrong.

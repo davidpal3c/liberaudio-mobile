@@ -1,0 +1,42 @@
+{
+  "source": "iOS Shazam song pages, screenshots taken by the owner on 5 Dec 2026",
+  "note": "Chat re-encodes at 739x1600, not the originals. Ground truth is for parser tuning; the ML Kit output for each file is captured next to it as <name>.mlkit.json when the SR-07 probe runs.",
+  "cases": [
+    {
+      "file": "01-level-42.jpg",
+      "title": "Children Say (Remix)",
+      "artist": "Level 42",
+      "album": "Level Best",
+      "traps": ["cover-art wordmark is the largest text on the page", "album title and tagline sit above the recording"]
+    },
+    {
+      "file": "02-rockwell.jpg",
+      "title": "Somebody's Watching Me",
+      "artist": "Rockwell",
+      "traps": ["title wraps over two lines", "a Top Songs row repeats title and artist below"]
+    },
+    {
+      "file": "03-tame-impala.jpg",
+      "title": "Patience",
+      "artist": "Tame Impala",
+      "traps": ["title and artist line heights are within 15% of each other"]
+    },
+    {
+      "file": "04-loving.jpg",
+      "title": "Only She Knows",
+      "artist": "Loving",
+      "traps": ["artist line is 82% of the title's height, so height alone cannot split them"]
+    },
+    {
+      "file": "05-caroline-polachek.jpg",
+      "title": "Spring Is Coming With A Strawberry In The Mouth",
+      "artist": "Caroline Polachek",
+      "recognised": { "title": "Spring ls Coming With A Strawberry In The Mouth" },
+      "traps": [
+        "title wraps over three lines",
+        "longest title in the set",
+        "ML Kit reads 'Is' as 'ls' — the layout pass is right, the text is wrong, which is why identity must never be OCR text"
+      ]
+    }
+  ]
+}

@@ -179,4 +179,18 @@ snapshot already owns; deleting the row a skip accounts for.
 Appended by SR-07, newest last. Each entry: platform, what was tried, pass/fail, and which fallback
 D10 selects.
 
-_(empty)_
+### 5 Dec 2026 — Android: OCR **pass**; MusicKit **not run**
+
+**Tried:** an Expo SDK 58 development build (`expo prebuild -p android`, `assembleDebug` for x86_64) with
+`@infinitered/react-native-mlkit-text-recognition` 5.0.1 and its `react-native-mlkit-core` peer, using
+the bundled `com.google.mlkit:text-recognition:16.0.1` model, installed on the `android-35` emulator and
+run over `fixtures/shazam/*.jpg` through core's layout pass (`core/src/layout.ts`, profile `shazam-v1`).
+**Result:** **5/5 pass** — every page resolves to the right title and artist (739×1600, 9–15 lines per
+page). ML Kit needs no account, no subscription and no Play Services for OCR; the development build
+builds and runs. That dependency is now the app's OCR dependency, and the only new one.
+**Two traps:** ML Kit measures y from the image's *top* while `OcrLine.top` grows upwards from the
+bottom, so a missing flip reads as `no_artist` with perfectly correct text; and its boxes indent a title
+by up to 0.04 against the artist line, so title lines align to each other, never to the artist.
+**Still unrun:** iOS OCR (needs Xcode 26.4+; this machine has 16.0 and no simulator runtimes) and both
+real MusicKit calls (a media identifier and key need a paid Apple Developer account, and a Music User
+Token needs a device with an active subscription). D10 stays open until those run.
